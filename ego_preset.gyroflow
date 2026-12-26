@@ -1,0 +1,215 @@
+{
+    "background_color": [
+        0.06666667014360428,
+        0.06666667014360428,
+        0.06666667014360428,
+        1
+    ],
+    "background_margin": 0,
+    "background_margin_feather": 0,
+    "background_mode": 0,
+    "calibration_data": {
+        "asymmetrical": false,
+        "calib_dimension": {
+            "h": 1080,
+            "w": 1920
+        },
+        "calibrated_by": "Eddy",
+        "calibrator_version": "1.6.0",
+        "camera_brand": "",
+        "camera_model": "",
+        "camera_setting": "",
+        "compatible_settings": [
+        ],
+        "crop": null,
+        "crop_factor": null,
+        "date": "2024-11-05",
+        "digital_lens": null,
+        "digital_lens_params": null,
+        "distortion_model": null,
+        "fisheye_params": {
+            "RMS_error": 0.5351238694174903,
+            "camera_matrix": [
+                [
+                    1559.124792922102,
+                    0,
+                    983.7781745900132
+                ],
+                [
+                    0,
+                    1559.0087916192915,
+                    543.6400801001254
+                ],
+                [
+                    0,
+                    0,
+                    1
+                ]
+            ],
+            "distortion_coeffs": [
+                0.30640945222818766,
+                0.8934832107185526,
+                -3.424164504671172,
+                5.416637675122759
+            ],
+            "radial_distortion_limit": null
+        },
+        "focal_length": null,
+        "fps": 60,
+        "frame_readout_direction": null,
+        "frame_readout_time": 14,
+        "global_shutter": false,
+        "gyro_lpf": null,
+        "identifier": "",
+        "input_horizontal_stretch": 1,
+        "input_vertical_stretch": 1,
+        "interpolations": null,
+        "lens_model": "",
+        "name": "____1080p_16by9_1920x1080-60.00fps",
+        "note": "",
+        "num_images": 13,
+        "official": true,
+        "orig_dimension": {
+            "h": 1080,
+            "w": 1920
+        },
+        "output_dimension": {
+            "h": 1080,
+            "w": 1920
+        },
+        "rig": null,
+        "sync_settings": {
+            "do_autosync": true,
+            "initial_offset": -1,
+            "search_size": 2
+        }
+    },
+    "gyro_source": {
+        "acc_rotation": null,
+        "gyro_bias": null,
+        "imu_orientation": "XYZ",
+        "integration_method": 2,
+        "lpf": 0,
+        "mf": 0,
+        "rotation": null
+    },
+    "light_refraction_coefficient": 1,
+    "muted": false,
+    "name": "ego_preset",
+    "output": {
+        "audio": true,
+        "audio_codec": "AAC",
+        "bitrate": 83,
+        "codec": "H.265/HEVC",
+        "codec_options": "",
+        "encoder_options": "",
+        "export_trims_separately": false,
+        "interpolation": "Lanczos4",
+        "keyframe_distance": 1,
+        "metadata": {
+            "comment": ""
+        },
+        "output_filename": "",
+        "output_height": 1080,
+        "output_width": 1920,
+        "pad_with_black": false,
+        "preserve_other_tracks": false,
+        "use_gpu": true
+    },
+    "playback_speed": 1,
+    "stabilization": {
+        "adaptive_zoom_center_offset": [
+            0,
+            0
+        ],
+        "adaptive_zoom_method": 1,
+        "adaptive_zoom_window": 4,
+        "additional_rotation": [
+            0,
+            0,
+            0
+        ],
+        "additional_translation": [
+            0,
+            0,
+            0
+        ],
+        "automatic_lock": false,
+        "fixed_zoom": false,
+        "focal_length_max_zoom_rate": 0.5,
+        "focal_length_smoothing_enabled": false,
+        "fov": 1,
+        "frame_readout_direction": "TopToBottom",
+        "frame_readout_time": 14,
+        "horizon_lock_amount": 0,
+        "horizon_lock_pitch": 0,
+        "horizon_lock_pitch_enabled": false,
+        "horizon_lock_roll": 0,
+        "lens_breathing_enabled": true,
+        "lens_correction_amount": 1,
+        "lens_metadata_delay_frames": 0,
+        "max_zoom": 130,
+        "max_zoom_iterations": 5,
+        "method": "Default",
+        "output_projection": "rectilinear",
+        "smoothing_params": [
+            {
+                "name": "smoothness",
+                "value": 0.5
+            },
+            {
+                "name": "smoothness_pitch",
+                "value": 0.5
+            },
+            {
+                "name": "smoothness_yaw",
+                "value": 0.5
+            },
+            {
+                "name": "smoothness_roll",
+                "value": 0.5
+            },
+            {
+                "name": "per_axis",
+                "value": 0
+            },
+            {
+                "name": "trim_range_only",
+                "value": 1
+            },
+            {
+                "name": "max_smoothness",
+                "value": 1
+            },
+            {
+                "name": "alpha_0_1s",
+                "value": 0.1
+            }
+        ],
+        "tilt_accel_limit": null,
+        "turn_multiplier": 1,
+        "turn_smoothing_ms": 500,
+        "turn_threshold": 5,
+        "use_gravity_vectors": false,
+        "video_speed": 1,
+        "video_speed_affects_smoothing": true,
+        "video_speed_affects_zooming": true,
+        "video_speed_affects_zooming_limit": true,
+        "zoom_limit_whole_clip": false
+    },
+    "synchronization": {
+        "auto_sync_points": false,
+        "calc_initial_fast": false,
+        "do_autosync": true,
+        "every_nth_frame": 1,
+        "initial_offset": -1,
+        "initial_offset_inv": false,
+        "max_sync_points": 3,
+        "of_method": 2,
+        "offset_method": 3,
+        "pose_method": 0,
+        "search_size": 2,
+        "time_per_syncpoint": 1.5
+    },
+    "version": 2
+}
