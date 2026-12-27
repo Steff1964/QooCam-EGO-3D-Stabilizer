@@ -1,61 +1,82 @@
+Kandao QooCam EGO – 3D Gyroflow & Stereo Alignment Pipeline
 
-QooCam-EGO-3D-Stabilizer
+German version below / Deutsche Version weiter unten
 
-Batch tool for Kandao QooCam EGO 3D videos on Windows 10/11: stabilizes left and right views synchronously using Gyroflow, merges split camera segments seamlessly, provides an interactive Red-Cyan Anaglyph alignment window (parallax, vertical offset, and roll angle), and exports high-quality H.265 (HEVC) files with stereo audio.
+English
 
-Features
+Fully automated Windows Batch and PowerShell pipeline for electronic image stabilization (EIS) and precision 3D stereo alignment of Kandao QooCam EGO footage (3840×1080 @ 60 fps, Full Side-by-Side).
 
-• True 3D Stabilization via Gyroflow: Splits 3840×1080 Full-SBS clips into left/right views, stabilizes both identically using the original video's embedded gyro telemetry (-950 ms sync offset & lens profile included in ego_preset.gyroflow), and recombines them.
-• Automatic Segment Concatenation: Detects multi-part camera recordings split at ~3.5 GB (_01.mp4, _02.mp4, etc.) and merges them seamlessly before final rendering.
-• Interactive Anaglyph Alignment GUI:
-	• Live Red-Cyan Anaglyph preview with C#-accelerated rendering.
-	• Symmetrical adjustment of Horizontal Parallax (X), Vertical Offset (Y), and Roll Angle (phi in 0.1° steps).
-	• Controls via sliders, fine-tuning buttons (-2/+2, -0.1/+0.1), direct numeric input, or keyboard (W/A/S/D + Q/E).
-	• 10-second auto-start countdown for unattended batch processing (automatically pauses on any user input).
-	• Saves per-video offsets (<Videoname>_versatz.txt) and supports reusable defaults (Default-Versatz.txt via Read Default / Save Default / Read Versatz).
-• Universal Hardware Detection: Automatically detects NVIDIA NVENC, Intel QuickSync, or AMD AMF for fast H.265 hardware encoding—or falls back cleanly to CPU (libx265) on any PC.
-• Ready for 3D Projectors & Players: Outputs 3840×1080 H.265 (hvc1) tagged as 16:9 Half-SBS (easily adjustable to 32:9 in the batch file if needed).
+Key Features
 
-Requirements
+• Automatic Path Configuration (EGO_3D_Config.ini): On first launch, Windows file dialogs let you select Gyroflow.exe, ffmpeg.exe, and ego_preset.gyroflow. All paths are stored persistently.
+• Seamless Multi-Segment Joining: Long recordings automatically split by the camera after ~10 minutes (_01.mp4, _02.mp4, etc.) are automatically detected, stabilized per segment, and merged seamlessly without audio or video drift.
+• Lossless Stereo Audio: The camera's original 48 kHz AAC stereo track is passed through untouched via -c:a copy.
+• Interactive Red-Cyan Anaglyph Preview (Anaglyph_Preview.ps1):
+	• Live fine-tuning of Stereo Window / Horizontal Offset (X), Vertical Alignment (Y), and Roll Angle (degrees).
+	• Automatic safety zoom prevents black borders after rotation or shifting.
+	• 10-Second Countdown & Auto-Save: Clicking Apply (or waiting 10 seconds) saves your alignment parameters to stabilized\<VideoName>_versatz.txt and reloads them automatically on subsequent runs.
+• Hardware-Accelerated Full-SBS Export (VBR HQ):
+	• Automatic encoder detection for NVIDIA NVENC, Intel QuickSync (QSV), AMD AMF, plus CPU fallback (libx265).
+	• Exports at full pixel resolution (3840×1080, true 1080p per eye) using H.265 VBR HQ (-rc vbr -cq 19 -b:v 0 -maxrate 40M) with 16:9 display aspect ratio and stereo_mode=left_right metadata.
+• Smart Resume & Auto Cleanup: Completed intermediate files in temp_gyro_work are reused if a run is interrupted, and the temporary folder is automatically cleaned up after a successful export.
 
-1. Windows 10 or Windows 11
-2. Gyroflow (v1.6.0 or newer)
-3. FFmpeg (with H.265 support)
+Required Files
+
+Place these three files in your working video directory:
+1. Stabilisierung_Universal.bat – Main batch processing pipeline
+2. Anaglyph_Preview.ps1 – Interactive 3D alignment GUI (Windows PowerShell / WPF)
+3. ego_preset.gyroflow – Tuned Gyroflow stabilization profile for smooth 3D pans without zoom pumping
 
 Quick Start
 
-1. Download all files from this repository (Stabilisierung_Universal.bat, Anaglyph_Preview.ps1, ego_preset.gyroflow, last_versatz.txt) and copy them into the folder containing your raw QooCam EGO .mp4 files.
+1. Copy your QooCam EGO .mp4 files along with Stabilisierung_Universal.bat, Anaglyph_Preview.ps1, and ego_preset.gyroflow into a folder.
 2. Double-click Stabilisierung_Universal.bat.
-3. First-time setup: If the paths to Gyroflow.exe, ffmpeg.exe, or ego_preset.gyroflow are not found yet, a file dialog will automatically ask you to select them once and save your paths to EGO_3D_Config.ini.
-4. 3D Alignment: After Gyroflow stabilizes the left and right eye, the Anaglyph preview opens:
-	• Align the foreground window/parallax (X), height (Y), and roll (phi) until red/cyan fringes match your desired zero-plane.
-	• Press Enter or click Übernehmen to start final rendering (or wait 10 seconds for automatic batch continuation).
-5. Finished videos and their corresponding _versatz.txt files are saved in the stabilized subfolder.
+3. On first run, select your local paths for Gyroflow.exe, ffmpeg.exe, and ego_preset.gyroflow.
+4. Once Gyroflow finishes stabilizing, the Anaglyph Preview window opens automatically:
+	• Adjust Horizontal (X), Vertical (Y), and Roll if needed and click Übernehmen (Apply) (or wait 10 seconds to auto-apply saved values).
+5. Finished 3D videos and their corresponding *_versatz.txt files are saved in the stabilized\ subfolder.
 
-Deutsche Anleitung
+Recommended Playback Settings
 
-Windows-Stapelverarbeitung für Kandao QooCam EGO 3D-Videos: Stabilisiert linkes und rechtes Auge synchron über Gyroflow, fügt geteilte Kamera-Segmente nahtlos zusammen, bietet ein interaktives Rot-Cyan-Anaglyph-Abgleichfenster (Scheinfenster/Parallaxe, Höhe und Rollwinkel) und exportiert platzsparende H.265 (HEVC)-Dateien mit Original-Stereoton.
+• Set output resolution to 4K (3840×2160): Because the pipeline preserves the full 3840×1080 SBS pixel width, outputting at 4K (e.g., via Stereoscopic Player to a 3D projector or 3D TV) retains the full 1920×1080 resolution per eye without horizontal scaling loss.
+• Set refresh rate to 120 Hz: For 60 fps (59.94 fps) footage, 120 Hz output cuts frame-pacing intervals down to 8.33 ms and visibly eliminates micro-stutter during camera pans compared to 60 Hz.
 
-Funktionen im Überblick
+Deutsch
 
-• Echte 3D-Stabilisierung mit Gyroflow: Teilt 3840×1080 Full-SBS-Videos in linkes und rechtes Teilbild, stabilisiert beide identisch mithilfe der eingebetteten Gyro-Daten (inklusive -950 ms Sync-Offset und Linsenprofil in ego_preset.gyroflow) und setzt sie wieder zusammen.
-• Nahtlose Segment-Verkettung: Erkennt automatisch zusammengehörige Teilaufnahmen ab ~3,5 GB (_01.mp4, _02.mp4 usw.) und verbindet sie vor dem finalen Rendering ohne Übergangssprung.
-• Interaktiver 3D-Abgleich (Anaglyph-Vorschau):
-	• Symmetrische Korrektur von Scheinfenster (X), Höhenversatz (Y) und Rollwinkel (phi in 0,1°-Schritten).
-	• Bedienung wahlweise per Schieberegler, Feinjustage-Buttons (-2/+2, -0.1/+0.1), direkter Zahleneingabe oder Tastatur (W/A/S/D sowie Q/E).
-	• 10-Sekunden-Countdown für unbeaufsichtigte Stapelverarbeitung (stoppt sofort bei jeder manuellen Eingabe).
-	• Speichert zu jedem Video die genutzten Werte (<Videoname>_versatz.txt) und unterstützt eigene Standardwerte (Default-Versatz.txt über Read Default / Save Default / Read Versatz).
-• Universelle Hardware-Erkennung: Erkennt automatisch NVIDIA NVENC, Intel QuickSync oder AMD AMF für schnelles H.265-Hardware-Encoding – und weicht auf Rechnern ohne dedizierte GPU automatisch auf CPU-Encoding (libx265) aus.
-• 3D-Beamer- & Player-kompatibel: Gibt 3840×1080 H.265 (hvc1) mit 16:9-Seitenverhältnis-Tag aus (lässt sich bei Bedarf in der .bat-Datei unter setdar= auf 32/9 ändern).
+Vollautomatisierte Windows-Batch- und PowerShell-Pipeline zur elektronischen Bildstabilisierung (EIS) und präzisen 3D-Stereo-Ausrichtung von Aufnahmen der Kandao QooCam EGO (3840×1080 @ 60 fps, Full Side-by-Side).
 
-Kurzanleitung
+Funktionsumfang
 
-1. Alle Dateien (Stabilisierung_Universal.bat, Anaglyph_Preview.ps1, ego_preset.gyroflow, last_versatz.txt) in den Ordner mit den rohen QooCam-EGO-Videos kopieren.
-2. Stabilisierung_Universal.bat per Doppelklick starten.
-3. Ersteinrichtung: Beim ersten Start öffnet sich automatisch ein Dateiauswahl-Dialog für Gyroflow.exe, ffmpeg.exe und ego_preset.gyroflow. Die Pfade werden dauerhaft in EGO_3D_Config.ini gespeichert.
-4. 3D-Abgleich: Nach der Stabilisierung öffnet sich das Vorschaufenster. Scheinfenster (X), Höhe (Y) und Verdrehung (phi) anpassen und mit Enter (oder Übernehmen) bestätigen.
-5. Die fertigen Videos samt _versatz.txt landen im Unterordner stabilized.
+• Automatisches Pfad-Setup (EGO_3D_Config.ini): Beim ersten Start öffnet sich ein Windows-Dateidialog zur Auswahl von Gyroflow.exe, ffmpeg.exe und ego_preset.gyroflow. Alle Pfade werden dauerhaft gespeichert.
+• Nahtlose Segment-Verkettung: Lange Aufnahmen, die von der Kamera nach ~10 Minuten automatisch in _01.mp4, _02.mp4 usw. aufgeteilt werden, werden automatisch erkannt, einzeln stabilisiert und ohne Bild- oder Tonversatz zu einer durchgehenden Datei zusammengefügt.
+• Verlustfreier Stereoton: Die originale AAC-Stereotonspur (48 kHz) der Kamera wird per -c:a copy ohne Neukodierung übernommen.
+• Interaktive Rot-Cyan-Anaglyph-Vorschau (Anaglyph_Preview.ps1):
+	• Live-Ausrichtung von Scheinfenster (Horizontal X), Höhenversatz (Vertikal Y) und Rollwinkel (Verdrehung in Grad).
+	• Automatischer Sicherheits-Zoom verhindert schwarze Ränder bei Korrekturen.
+	• 10-Sekunden-Countdown & Auto-Save: Bei einem Klick auf Übernehmen (oder automatisch nach 10 Sekunden) werden die Korrekturwerte im Unterordner stabilized\<Videoname>_versatz.txt gespeichert und bei zukünftigen Durchläufen direkt wieder geladen.
+• Hardware-beschleunigter Full-SBS-Export (VBR HQ):
+	• Automatische Erkennung von NVIDIA NVENC, Intel QuickSync (QSV), AMD AMF sowie CPU-Fallback (libx265).
+	• Export in voller Pixelauflösung (3840×1080, 1080p pro Auge) im H.265 VBR-HQ-Modus (-rc vbr -cq 19 -b:v 0 -maxrate 40M) inklusive 16:9-Display-Flag und stereo_mode=left_right-Metadaten.
+• Smart-Resume & Auto-Cleanup: Bereits abgeschlossene Zwischenschritte in temp_gyro_work werden bei einem Abbruch wiederverwendet; nach erfolgreichem Export räumt das Skript den temporären Arbeitsordner selbstständig auf.
 
-Credits
+Benötigte Dateien im Projektordner
 
-• Lens calibration profile included in ego_preset.gyroflow originally created by Eddy (Gyroflow Issue #897).
+Lege folgende drei Dateien in deinen Video-Ordner:
+1. Stabilisierung_Universal.bat – Hauptskript der Verarbeitungspipeline
+2. Anaglyph_Preview.ps1 – Interaktives 3D-Ausrichtungsfenster (Windows PowerShell / WPF)
+3. ego_preset.gyroflow – Optimiertes Gyroflow-Profil (sanftes Smoothness- und Horizon-Lock-Tuning für ruhige 3D-Schwenks ohne Pumpen)
+
+Schnellstart
+
+1. Kopiere die Original-.mp4-Dateien der QooCam EGO zusammen mit Stabilisierung_Universal.bat, Anaglyph_Preview.ps1 und ego_preset.gyroflow in einen Arbeitsordner.
+2. Starte Stabilisierung_Universal.bat per Doppelklick.
+3. Wähle beim allerersten Start einmalig deine lokalen Pfade zu Gyroflow.exe, ffmpeg.exe und ego_preset.gyroflow aus.
+4. Nach der Gyroflow-Stabilisierung öffnet sich automatisch das Anaglyph-Vorschaufenster:
+	• Passe bei Bedarf Scheinfenster (X), Höhe (Y) und Verdrehung an und klicke auf Übernehmen (oder warte 10 Sekunden, falls bereits gespeicherte Werte geladen wurden).
+5. Die fertigen 3D-Videos sowie die zugehörigen *_versatz.txt-Dateien landen automatisch im Unterordner stabilized\.
+
+
+Empfohlene Wiedergabe-Einstellungen (Praxis-Tipp)
+
+• Ausgabeauflösung auf 4K (3840×2160) stellen: Da die Pipeline die volle Full-SBS-Pixelbreite (3840×1080) beibehält, bleibt bei einer 4K-Ausgabe (z. B. im Stereoscopic Player auf 3D-Beamer oder 3D-TV) die volle 1920×1080-Auflösung pro Auge ohne horizontalen Schärfeverlust erhalten.
+• Bildwiederholfrequenz auf 120 Hz stellen: Bei 60-fps-Aufnahmen (bzw. 59,94 fps) reduziert eine Ausgabe mit 120 Hz das Frame-Pacing-Timing auf 8,33 ms und eliminiert feine Mikroruckler bei Kameraschwenks deutlich sichtbar im Vergleich zu 60 Hz.
