@@ -1,4 +1,4 @@
-param([string]$FileName)
+﻿param([string]$FileName)
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 
 $csharpCode = @"
@@ -101,13 +101,13 @@ $defaultFile = 'Default-Versatz.txt'
 $lastFile = 'temp_gyro_work\last_versatz.txt'
 $videoVersatzFile = "stabilized\${FileName}_versatz.txt"
 
-if (-not (Test-Path $defaultFile)) {
-    Set-Content -Path $defaultFile -Value "0`r`n0`r`n0.0"
+if (-not (Test-Path -LiteralPath $defaultFile)) {
+    Set-Content -LiteralPath $defaultFile -Value "0`r`n0`r`n0.0"
 }
 
 function Read-VersatzFile($path) {
-    if (Test-Path $path) {
-        $lines = Get-Content $path | Where-Object { $_.Trim() -ne '' }
+    if (Test-Path -LiteralPath $path) {
+        $lines = Get-Content -LiteralPath $path | Where-Object { $_.Trim() -ne '' }
         if ($lines.Count -ge 3) {
             try {
                 $vx = [int]([double]($lines[0].Trim().Replace(',', '.')))
@@ -122,11 +122,11 @@ function Read-VersatzFile($path) {
 
 $initVals = $null
 $sourceNote = ''
-if (Test-Path $videoVersatzFile) {
+if (Test-Path -LiteralPath $videoVersatzFile) {
     $initVals = Read-VersatzFile $videoVersatzFile
     if ($null -ne $initVals) { $sourceNote = ' (Vorhandene Video-Werte geladen)' }
 }
-if ($null -eq $initVals -and (Test-Path $lastFile)) {
+if ($null -eq $initVals -and (Test-Path -LiteralPath $lastFile)) {
     $initVals = Read-VersatzFile $lastFile
     if ($null -ne $initVals) { $sourceNote = ' (Werte vom vorherigen Video)' }
 }
@@ -138,8 +138,11 @@ if ($null -eq $initVals) {
     $initVals = @(0, 0, 0)
 }
 
-$imgL = [System.Drawing.Bitmap]::FromFile((Resolve-Path 'temp_gyro_work\prev_l.png'))
-$imgR = [System.Drawing.Bitmap]::FromFile((Resolve-Path 'temp_gyro_work\prev_r.png'))
+$prevLPath = [System.IO.Path]::Combine((Get-Location).Path, 'temp_gyro_work', 'prev_l.png')
+$prevRPath = [System.IO.Path]::Combine((Get-Location).Path, 'temp_gyro_work', 'prev_r.png')
+
+$imgL = [System.Drawing.Bitmap]::FromFile($prevLPath)
+$imgR = [System.Drawing.Bitmap]::FromFile($prevRPath)
 $w = 960
 $h = 540
 $bmpL = New-Object System.Drawing.Bitmap($imgL, $w, $h)
@@ -288,8 +291,8 @@ $btnReadVer.Add_Click({
     $ofd = New-Object System.Windows.Forms.OpenFileDialog
     $ofd.Title = 'Versatz-Datei auswaehlen'
     $ofd.Filter = 'Textdateien (*.txt)|*.txt|Alle Dateien (*.*)|*.*'
-    $stabDir = Join-Path (Get-Location) 'stabilized'
-    if (Test-Path $stabDir) {
+    $stabDir = [System.IO.Path]::Combine((Get-Location).Path, 'stabilized')
+    if (Test-Path -LiteralPath $stabDir) {
         $ofd.InitialDirectory = $stabDir
     } else {
         $ofd.InitialDirectory = (Get-Location).Path
@@ -310,7 +313,7 @@ $btnReadVer.Add_Click({
 $btnSaveDef.Add_Click({
     & $stopTimer
     $degStr = ($script:rot10 / 10.0).ToString('0.0', [System.Globalization.CultureInfo]::InvariantCulture)
-    Set-Content -Path $defaultFile -Value "$($script:dx)`r`n$($script:dy)`r`n$degStr"
+    Set-Content -LiteralPath $defaultFile -Value "$($script:dx)`r`n$($script:dy)`r`n$degStr"
     $lblTimer.Text = 'Als Default-Versatz.txt gespeichert!'
 })
 
@@ -349,8 +352,8 @@ $timer.Stop()
 
 $degFinalStr = ($script:rot10 / 10.0).ToString('0.0', [System.Globalization.CultureInfo]::InvariantCulture)
 $versatzContent = "$($script:dx)`r`n$($script:dy)`r`n$degFinalStr"
-Set-Content -Path $lastFile -Value $versatzContent
-Set-Content -Path $videoVersatzFile -Value $versatzContent
+Set-Content -LiteralPath $lastFile -Value $versatzContent
+Set-Content -LiteralPath $videoVersatzFile -Value $versatzContent
 
 $hx = [int](-$script:dx / 2)
 $hy = [int](-$script:dy / 2)
@@ -361,5 +364,5 @@ $absRad = [Math]::Abs($halfDeg * [Math]::PI / 180.0)
 $zoom = (1.0 + (1920.0 / 1080.0) * [Math]::Sin($absRad) + 0.002).ToString('0.0000', [System.Globalization.CultureInfo]::InvariantCulture)
 if ($script:rot10 -eq 0) { $zoom = '1.0000' }
 
-Set-Content -Path 'temp_gyro_work\offset.txt' -Value "$hx $hy $radL $radR $zoom"
-$imgL.Dispose(); $imgR.Dispose(); $bmpL.Dispose(); $bmpR.Dispose()
+Set-Content -LiteralPath 'temp_gyro_work\offset.txt' -Value "$hx $hy $radL $radR $zoom"
+$imgL.Dispose(); $imgR.Dispose(); $bmpL.Dispose(); $bmpR.Dispose()
